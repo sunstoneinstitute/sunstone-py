@@ -21,6 +21,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from http.client import HTTPMessage
 
 from sunstone.lineage import CsvDialect
+from sunstone.media_types import MEDIA_TYPES
 from sunstone.ssrf import is_public_url
 
 
@@ -255,14 +256,7 @@ class BuiltinFormatHandler:
     def content_descriptors(self) -> tuple["ContentDescriptor", ...]:
         from .handlers_meta import ContentDescriptor
 
-        return (
-            ContentDescriptor(content_type="text/csv"),
-            ContentDescriptor(
-                content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            ),
-            ContentDescriptor(content_type="application/json"),
-            ContentDescriptor(content_type="text/tab-separated-values"),
-        )
+        return tuple(ContentDescriptor(content_type=MEDIA_TYPES[ext]) for ext in self.extensions())
 
     def extensions(self) -> tuple[str, ...]:
         return (".csv", ".xlsx", ".json", ".tsv")
@@ -378,7 +372,7 @@ class ParquetFormatHandler:
     def content_descriptors(self) -> tuple["ContentDescriptor", ...]:
         from .handlers_meta import ContentDescriptor
 
-        return (ContentDescriptor(content_type="application/vnd.apache.parquet", content_encoding=None),)
+        return (ContentDescriptor(content_type=MEDIA_TYPES[".parquet"], content_encoding=None),)
 
     def extensions(self) -> tuple[str, ...]:
         return (".parquet",)
@@ -401,14 +395,8 @@ class BlobFormatHandler:
 
     # extension : (canonical_mime, *aliases)
     _CONTENT_TYPES: dict[str, tuple[str, ...]] = {
-        ".pdf": ("application/pdf",),
-        ".rtf": ("application/rtf",),
-        ".txt": ("text/plain",),
-        ".doc": ("application/msword",),
-        ".docx": ("application/vnd.openxmlformats-officedocument.wordprocessingml.document",),
-        ".ppt": ("application/vnd.ms-powerpoint",),
-        ".pptx": ("application/vnd.openxmlformats-officedocument.presentationml.presentation",),
-        ".xls": ("application/vnd.ms-excel",),
+        ext: (MEDIA_TYPES[ext],)
+        for ext in (".pdf", ".rtf", ".txt", ".doc", ".docx", ".ppt", ".pptx", ".xls", ".md", ".html", ".tex", ".bib")
     }
 
     def supports_native_metadata_extraction(self) -> bool:

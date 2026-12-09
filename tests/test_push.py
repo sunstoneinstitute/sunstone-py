@@ -168,6 +168,23 @@ def test_blob_is_uploaded_as_is(tmp_path):
     assert res.media_type == "application/pdf"
 
 
+@pytest.mark.parametrize(
+    "filename, media_type",
+    [
+        ("notes.md", "text/markdown"),
+        ("page.html", "text/html"),
+        ("paper.tex", "application/x-tex"),
+        ("refs.bib", "application/x-bibtex"),
+    ],
+)
+def test_document_is_uploaded_as_blob(tmp_path, filename, media_type):
+    (tmp_path / filename).write_text("text\n")
+    (res,) = _build(tmp_path, [_ds("doc", filename)]).resources
+    assert res.kind is AssetKind.BLOB
+    assert res.path == tmp_path / filename
+    assert res.media_type == media_type
+
+
 def test_as_name_overrides_slug(tmp_path):
     (tmp_path / "a.csv").write_text("x\n1\n")
     ds = _ds("a", "a.csv", publish=PublishConfig(enabled=True, as_name="alpha_v2"))

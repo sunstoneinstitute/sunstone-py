@@ -4,6 +4,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+- Fixed: `sunstone package push` to a `sunstone:` namespace uploads `.md`, `.html`, `.tex` and `.bib` resources as blobs instead of failing with "No format handler".
+- Changed: media types for file extensions come from one table in `sunstone.media_types`. Unknown extensions use Python's built-in table and ignore system MIME files, so every machine gets the same answer.
 - Changed: the `dcat-si:` namespace is now `https://sunstone.institute/rdf/dcat#`. Packages that use the former `https://sunstone.institute/rdf/data#` are still read.
 
 ## [1.24.0] - 2026-11-19
