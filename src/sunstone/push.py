@@ -7,7 +7,6 @@ which talks to the data-platform push API. See docs/sunstone-push.md.
 from __future__ import annotations
 
 import hashlib
-import mimetypes
 import os
 import re
 import subprocess
@@ -16,6 +15,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Mapping, Optional
 
 from .asset import AssetKind
+from .media_types import media_type_for
 
 SEGMENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 PUSH_ZONES = ("projects", "shared")
@@ -151,22 +151,6 @@ if TYPE_CHECKING:
     from .plugins import PluginRegistry
 
 ResourceMetadataFn = Callable[["DatasetMetadata", AssetKind, str], Optional[dict[str, Any]]]
-
-_MEDIA_TYPES = {
-    ".parquet": "application/vnd.apache.parquet",
-    ".csv": "text/csv",
-    ".tsv": "text/tab-separated-values",
-    ".ttl": "text/turtle",
-    ".nt": "application/n-triples",
-    ".jsonld": "application/ld+json",
-    ".geojson": "application/geo+json",
-    ".topojson": "application/json",
-}
-
-
-def media_type_for(path: Path) -> str:
-    """Media type for a file to upload, from its extension."""
-    return _MEDIA_TYPES.get(path.suffix.lower()) or mimetypes.guess_type(path.name)[0] or "application/octet-stream"
 
 
 def resource_kind(ds: "DatasetMetadata", registry: "PluginRegistry") -> AssetKind:

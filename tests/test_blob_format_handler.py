@@ -32,6 +32,10 @@ _ROUND_TRIP_CASES: list[tuple[str, str, bytes]] = [
         b"PK\x03\x04 fake-pptx-zip-body",
     ),
     (".xls", "application/vnd.ms-excel", b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1 fake-xls-body"),
+    (".md", "text/markdown", b"# Notes\n\nhello\n"),
+    (".html", "text/html", b"<!doctype html>\n<title>Notes</title>\n<p>hello</p>\n"),
+    (".tex", "application/x-tex", b"\\documentclass{article}\n\\begin{document}hi\\end{document}\n"),
+    (".bib", "application/x-bibtex", b"@article{key, title={T}, year={2026}}\n"),
 ]
 
 
@@ -77,7 +81,9 @@ class TestBlobCanRead:
     def test_can_read_rejects_unknown_format(self, handler: BlobFormatHandler) -> None:
         assert handler.can_read("/tmp/no-ext", "application/x-nonsense") is False
 
-    @pytest.mark.parametrize("short", ["pdf", "rtf", "txt", "doc", "docx", "ppt", "pptx", "xls"])
+    @pytest.mark.parametrize(
+        "short", ["pdf", "rtf", "txt", "doc", "docx", "ppt", "pptx", "xls", "md", "html", "tex", "bib"]
+    )
     def test_can_read_accepts_short_format_alias(self, handler: BlobFormatHandler, short: str) -> None:
         # Mirrors the BuiltinFormatHandler convention where format="csv" works
         # alongside format="text/csv". datasets.yaml rows often carry the short
@@ -165,7 +171,7 @@ class TestBlobWrite:
 class TestBlobDescriptors:
     def test_content_descriptors_count(self, handler: BlobFormatHandler) -> None:
         descriptors = handler.content_descriptors()
-        assert len(descriptors) == 8
+        assert len(descriptors) == 12
 
     def test_content_descriptors_are_content_descriptor_instances(self, handler: BlobFormatHandler) -> None:
         descriptors = handler.content_descriptors()
