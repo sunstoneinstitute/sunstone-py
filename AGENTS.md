@@ -50,6 +50,7 @@ src/sunstone
 ├── licenses.py
 ├── lineage.py
 ├── lint.py
+├── media_types.py       # file extension -> media type table
 ├── migrate.py           # sunstone migrate
 ├── packaging.py         # data-package build/push
 ├── pandas/              # lineage-tracking pandas facade
